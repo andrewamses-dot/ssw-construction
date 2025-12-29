@@ -4,6 +4,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import logoFull from '@/assets/logo-full.png';
 import serviceFinishing from '@/assets/service-finishing.jpg';
+import serviceGypsum from '@/assets/service-gypsum.jpg';
 
 const ServicesPage = () => {
   const { language, t } = useLanguage();
@@ -25,7 +26,7 @@ const ServicesPage = () => {
     {
       key: 'gypsum',
       icon: '🔲',
-      image: null,
+      image: serviceGypsum,
       features: language === 'he' 
         ? ['תקרות מעוצבות', 'קירות הפרדה', 'עיצובים מיוחדים', 'תאורה נסתרת']
         : ['أسقف مصممة', 'جدران فاصلة', 'تصاميم خاصة', 'إضاءة مخفية'],
