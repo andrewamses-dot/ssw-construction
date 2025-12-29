@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, X, ChevronLeft, ChevronRight, Play, Loader2 } from 'lucide-react';
+import { ArrowLeft, X, ChevronLeft, ChevronRight, Play, Loader2, Settings } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { useProjects, Project } from '@/hooks/useProjects';
 import project1 from '@/assets/project-1.jpg';
 import project2 from '@/assets/project-2.jpg';
@@ -76,7 +77,7 @@ const ProjectsPage = () => {
     );
   };
 
-  const renderProjectCard = (project: Project | typeof staticProjects[0], index: number) => {
+  const renderProjectCard = (project: Project | typeof staticProjects[0], index: number, isDemo = false) => {
     const isDbProject = 'media' in project;
     const image = isDbProject ? getPrimaryImage(project as Project) : (project as typeof staticProjects[0]).image;
     const title = language === 'he' ? project.title_he : project.title_ar;
@@ -87,8 +88,18 @@ const ProjectsPage = () => {
       <div
         key={project.id || index}
         onClick={() => isDbProject && setSelectedProject(project as Project)}
-        className={`group ${isDbProject ? 'cursor-pointer' : ''} bg-card rounded-xl overflow-hidden shadow-card hover:shadow-elevated transition-all duration-300 border border-border`}
+        className={`group ${isDbProject ? 'cursor-pointer' : ''} bg-card rounded-xl overflow-hidden shadow-card hover:shadow-elevated transition-all duration-300 border border-border relative`}
       >
+        {/* Demo Badge */}
+        {isDemo && (
+          <Badge 
+            variant="secondary" 
+            className="absolute top-3 right-3 z-10 bg-muted/90 text-muted-foreground text-xs"
+          >
+            {language === 'he' ? 'דוגמה' : 'تجريبي'}
+          </Badge>
+        )}
+        
         <div className="aspect-[4/3] overflow-hidden bg-muted">
           {image ? (
             <img
@@ -137,11 +148,32 @@ const ProjectsPage = () => {
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {displayProjects
-                ? displayProjects.map((project, index) => renderProjectCard(project, index))
-                : staticProjects.map((project, index) => renderProjectCard(project, index))}
-            </div>
+            <>
+              {/* Show message when no DB projects */}
+              {!displayProjects && (
+                <div className="bg-muted/50 border border-border rounded-xl p-6 mb-8 text-center">
+                  <Settings className="w-10 h-10 text-primary mx-auto mb-3" />
+                  <p className="text-foreground font-medium mb-2">
+                    {language === 'he' 
+                      ? 'לא נמצאו מפרויקטים במערכת - מוצגים פרויקטים לדוגמה'
+                      : 'لا توجد مشاريع في النظام - يتم عرض مشاريع تجريبية'}
+                  </p>
+                  <Link 
+                    to="/admin/login" 
+                    className="text-primary hover:underline text-sm inline-flex items-center gap-1"
+                  >
+                    {language === 'he' ? 'הוסף מפרויקטים מלוח הניהול' : 'أضف مشاريع من لوحة التحكم'}
+                    <ArrowLeft className="w-3 h-3" />
+                  </Link>
+                </div>
+              )}
+              
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {displayProjects
+                  ? displayProjects.map((project, index) => renderProjectCard(project, index))
+                  : staticProjects.map((project, index) => renderProjectCard(project, index, true))}
+              </div>
+            </>
           )}
         </div>
       </section>

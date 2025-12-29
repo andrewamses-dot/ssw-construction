@@ -30,6 +30,8 @@ const Header = () => {
     { key: 'nav.contact', path: '/contact' },
   ];
 
+  const isRtl = language === 'he' || language === 'ar';
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-secondary/95 backdrop-blur-md border-b border-charcoal-light">
       <div className="container-custom mx-auto">
@@ -97,6 +99,14 @@ const Header = () => {
               <Phone className="w-4 h-4" />
               <span className="font-medium">050-224-1500</span>
             </a>
+
+            {/* Admin Link */}
+            <Link
+              to="/admin/login"
+              className="hidden lg:flex items-center gap-1 text-muted-foreground/60 hover:text-primary transition-colors text-xs"
+            >
+              {language === 'he' ? 'ניהול' : 'إدارة'}
+            </Link>
 
             {/* Mobile Menu Button */}
             <button
