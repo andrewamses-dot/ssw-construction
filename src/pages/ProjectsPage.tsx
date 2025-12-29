@@ -1,71 +1,119 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, X } from 'lucide-react';
+import { ArrowLeft, X, ChevronLeft, ChevronRight, Play, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
+import { useProjects, Project } from '@/hooks/useProjects';
 import project1 from '@/assets/project-1.jpg';
 import project2 from '@/assets/project-2.jpg';
 import project3 from '@/assets/project-3.jpg';
 
 const ProjectsPage = () => {
   const { language, t } = useLanguage();
-  const [selectedProject, setSelectedProject] = useState<number | null>(null);
+  const { projects, loading } = useProjects();
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
 
   const getLocalizedPath = (path: string) => {
     const basePath = path === '/' ? '' : path;
     return language === 'ar' ? `/ar${basePath}` : `/he${basePath}`;
   };
 
-  const projects = [
+  // Fallback static projects when database is empty
+  const staticProjects = [
     {
+      id: 'static-1',
       image: project1,
-      title: language === 'he' ? 'שיפוץ דירה יוקרתית' : 'تجديد شقة فاخرة',
-      category: language === 'he' ? 'גמר טורנקי' : 'تشطيبات متكاملة',
-      description: language === 'he' 
-        ? 'שיפוץ מלא של דירת 4 חדרים כולל מטבח, אמבטיות ותאורה'
-        : 'تجديد كامل لشقة 4 غرف شامل المطبخ والحمامات والإضاءة',
+      title_he: 'שיפוץ דירה יוקרתית',
+      title_ar: 'تجديد شقة فاخرة',
+      category_he: 'גמר טורנקי',
+      category_ar: 'تشطيبات متكاملة',
+      description_he: 'שיפוץ מלא של דירת 4 חדרים כולל מטבח, אמבטיות ותאורה',
+      description_ar: 'تجديد كامل لشقة 4 غرف شامل المطبخ والحمامات والإضاءة',
     },
     {
+      id: 'static-2',
       image: project2,
-      title: language === 'he' ? 'בנייה מגורים' : 'بناء سكني',
-      category: language === 'he' ? 'בנייה חדשה' : 'بناء جديد',
-      description: language === 'he' 
-        ? 'בניית בית פרטי מודרני בן 2 קומות'
-        : 'بناء منزل خاص حديث من طابقين',
+      title_he: 'בנייה מגורים',
+      title_ar: 'بناء سكني',
+      category_he: 'בנייה חדשה',
+      category_ar: 'بناء جديد',
+      description_he: 'בניית בית פרטי מודרני בן 2 קומות',
+      description_ar: 'بناء منزل خاص حديث من طابقين',
     },
     {
+      id: 'static-3',
       image: project3,
-      title: language === 'he' ? 'עיצוב חדר אמבטיה' : 'تصميم حمام',
-      category: language === 'he' ? 'ריצוף ואינסטלציה' : 'بلاط وسباكة',
-      description: language === 'he' 
-        ? 'עיצוב וביצוע חדר אמבטיה יוקרתי'
-        : 'تصميم وتنفيذ حمام فاخر',
-    },
-    {
-      image: project1,
-      title: language === 'he' ? 'משרד מודרני' : 'مكتب حديث',
-      category: language === 'he' ? 'גמר טורנקי' : 'تشطيبات متكاملة',
-      description: language === 'he' 
-        ? 'עיצוב וביצוע משרד עורכי דין מודרני'
-        : 'تصميم وتنفيذ مكتب محاماة حديث',
-    },
-    {
-      image: project2,
-      title: language === 'he' ? 'וילה בנצרת' : 'فيلا في الناصرة',
-      category: language === 'he' ? 'בנייה חדשה' : 'بناء جديد',
-      description: language === 'he' 
-        ? 'בניית וילה פרטית עם בריכה ופיתוח שטח'
-        : 'بناء فيلا خاصة مع مسبح وتطوير الموقع',
-    },
-    {
-      image: project3,
-      title: language === 'he' ? 'מטבח יוקרתי' : 'مطبخ فاخر',
-      category: language === 'he' ? 'גמר טורנקי' : 'تشطيبات متكاملة',
-      description: language === 'he' 
-        ? 'עיצוב והתקנת מטבח איטלקי יוקרתי'
-        : 'تصميم وتركيب مطبخ إيطالي فاخر',
+      title_he: 'עיצוב חדר אמבטיה',
+      title_ar: 'تصميم حمام',
+      category_he: 'ריצוף ואינסטלציה',
+      category_ar: 'بلاط وسباكة',
+      description_he: 'עיצוב וביצוע חדר אמבטיה יוקרתי',
+      description_ar: 'تصميم وتنفيذ حمام فاخر',
     },
   ];
+
+  const getPrimaryImage = (project: Project) => {
+    const primary = project.media?.find((m) => m.is_primary && m.media_type === 'image');
+    if (primary) return primary.url;
+    const firstImage = project.media?.find((m) => m.media_type === 'image');
+    return firstImage?.url || null;
+  };
+
+  const displayProjects = projects.length > 0 ? projects : null;
+
+  const handleNextMedia = () => {
+    if (!selectedProject?.media) return;
+    setCurrentMediaIndex((prev) =>
+      prev === selectedProject.media!.length - 1 ? 0 : prev + 1
+    );
+  };
+
+  const handlePrevMedia = () => {
+    if (!selectedProject?.media) return;
+    setCurrentMediaIndex((prev) =>
+      prev === 0 ? selectedProject.media!.length - 1 : prev - 1
+    );
+  };
+
+  const renderProjectCard = (project: Project | typeof staticProjects[0], index: number) => {
+    const isDbProject = 'media' in project;
+    const image = isDbProject ? getPrimaryImage(project as Project) : (project as typeof staticProjects[0]).image;
+    const title = language === 'he' ? project.title_he : project.title_ar;
+    const category = language === 'he' ? project.category_he : project.category_ar;
+    const description = language === 'he' ? project.description_he : project.description_ar;
+
+    return (
+      <div
+        key={project.id || index}
+        onClick={() => isDbProject && setSelectedProject(project as Project)}
+        className={`group ${isDbProject ? 'cursor-pointer' : ''} bg-card rounded-xl overflow-hidden shadow-card hover:shadow-elevated transition-all duration-300 border border-border`}
+      >
+        <div className="aspect-[4/3] overflow-hidden bg-muted">
+          {image ? (
+            <img
+              src={image}
+              alt={title}
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-gradient-hero">
+              <span className="text-primary-foreground/50 font-heading text-4xl">
+                SSW
+              </span>
+            </div>
+          )}
+        </div>
+        <div className="p-6">
+          <span className="text-primary text-sm font-medium">{category}</span>
+          <h3 className="font-heading text-2xl text-card-foreground mt-1 mb-2">
+            {title}
+          </h3>
+          <p className="text-muted-foreground text-sm">{description}</p>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div>
@@ -84,34 +132,17 @@ const ProjectsPage = () => {
       {/* Projects Grid */}
       <section className="section-padding bg-background">
         <div className="container-custom mx-auto">
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {projects.map((project, index) => (
-              <div
-                key={index}
-                onClick={() => setSelectedProject(index)}
-                className="group cursor-pointer bg-card rounded-xl overflow-hidden shadow-card hover:shadow-elevated transition-all duration-300 border border-border"
-              >
-                <div className="aspect-[4/3] overflow-hidden">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                </div>
-                <div className="p-6">
-                  <span className="text-primary text-sm font-medium">
-                    {project.category}
-                  </span>
-                  <h3 className="font-heading text-2xl text-card-foreground mt-1 mb-2">
-                    {project.title}
-                  </h3>
-                  <p className="text-muted-foreground text-sm">
-                    {project.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+          {loading ? (
+            <div className="flex items-center justify-center py-16">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {displayProjects
+                ? displayProjects.map((project, index) => renderProjectCard(project, index))
+                : staticProjects.map((project, index) => renderProjectCard(project, index))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -122,10 +153,9 @@ const ProjectsPage = () => {
             {language === 'he' ? 'רוצים פרויקט כזה?' : 'تريدون مشروعاً مثل هذا؟'}
           </h2>
           <p className="text-muted-foreground text-lg mb-8 max-w-2xl mx-auto">
-            {language === 'he' 
+            {language === 'he'
               ? 'צרו איתנו קשר עכשיו וקבלו הצעת מחיר חינם'
-              : 'تواصلوا معنا الآن واحصلوا على عرض سعر مجاني'
-            }
+              : 'تواصلوا معنا الآن واحصلوا على عرض سعر مجاني'}
           </p>
           <Button asChild variant="cta" size="lg">
             <Link to={getLocalizedPath('/quote')}>
@@ -136,38 +166,136 @@ const ProjectsPage = () => {
         </div>
       </section>
 
-      {/* Modal */}
-      {selectedProject !== null && (
-        <div 
+      {/* Modal for DB Projects */}
+      {selectedProject && (
+        <div
           className="fixed inset-0 bg-charcoal/90 z-50 flex items-center justify-center p-4"
-          onClick={() => setSelectedProject(null)}
+          onClick={() => {
+            setSelectedProject(null);
+            setCurrentMediaIndex(0);
+          }}
         >
-          <div 
+          <div
             className="bg-card rounded-xl overflow-hidden max-w-4xl w-full max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Media Gallery */}
             <div className="relative">
-              <img
-                src={projects[selectedProject].image}
-                alt={projects[selectedProject].title}
-                className="w-full aspect-video object-cover"
-              />
+              {selectedProject.media && selectedProject.media.length > 0 ? (
+                <>
+                  {selectedProject.media[currentMediaIndex].media_type === 'image' ? (
+                    <img
+                      src={selectedProject.media[currentMediaIndex].url}
+                      alt={language === 'he' ? selectedProject.title_he : selectedProject.title_ar}
+                      className="w-full aspect-video object-cover"
+                    />
+                  ) : (
+                    <div className="relative aspect-video bg-charcoal">
+                      <video
+                        src={selectedProject.media[currentMediaIndex].url}
+                        controls
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                  )}
+
+                  {/* Navigation Arrows */}
+                  {selectedProject.media.length > 1 && (
+                    <>
+                      <button
+                        onClick={handlePrevMedia}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-charcoal/80 rounded-full flex items-center justify-center text-primary-foreground hover:bg-charcoal transition-colors"
+                      >
+                        <ChevronRight className="w-5 h-5" />
+                      </button>
+                      <button
+                        onClick={handleNextMedia}
+                        className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-charcoal/80 rounded-full flex items-center justify-center text-primary-foreground hover:bg-charcoal transition-colors"
+                      >
+                        <ChevronLeft className="w-5 h-5" />
+                      </button>
+                    </>
+                  )}
+
+                  {/* Media Counter */}
+                  {selectedProject.media.length > 1 && (
+                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-charcoal/80 text-primary-foreground px-3 py-1 rounded-full text-sm">
+                      {currentMediaIndex + 1} / {selectedProject.media.length}
+                    </div>
+                  )}
+
+                  {/* Video Indicator */}
+                  {selectedProject.media[currentMediaIndex].media_type === 'video' && (
+                    <div className="absolute top-4 right-4 bg-primary text-primary-foreground px-2 py-1 rounded text-sm flex items-center gap-1">
+                      <Play className="w-3 h-3" />
+                      וידאו
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="w-full aspect-video bg-gradient-hero flex items-center justify-center">
+                  <span className="text-primary-foreground/50 font-heading text-6xl">
+                    SSW
+                  </span>
+                </div>
+              )}
+
               <button
-                onClick={() => setSelectedProject(null)}
+                onClick={() => {
+                  setSelectedProject(null);
+                  setCurrentMediaIndex(0);
+                }}
                 className="absolute top-4 left-4 w-10 h-10 bg-charcoal/80 rounded-full flex items-center justify-center text-primary-foreground hover:bg-charcoal transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
+
+            {/* Thumbnails */}
+            {selectedProject.media && selectedProject.media.length > 1 && (
+              <div className="flex gap-2 p-4 overflow-x-auto bg-muted">
+                {selectedProject.media.map((media, index) => (
+                  <button
+                    key={media.id}
+                    onClick={() => setCurrentMediaIndex(index)}
+                    className={`relative flex-shrink-0 w-16 h-16 rounded overflow-hidden border-2 transition-colors ${
+                      index === currentMediaIndex
+                        ? 'border-primary'
+                        : 'border-transparent'
+                    }`}
+                  >
+                    {media.media_type === 'image' ? (
+                      <img
+                        src={media.url}
+                        alt=""
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-charcoal flex items-center justify-center">
+                        <Play className="w-4 h-4 text-primary-foreground" />
+                      </div>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Content */}
             <div className="p-6 md:p-8">
               <span className="text-primary font-medium">
-                {projects[selectedProject].category}
+                {language === 'he'
+                  ? selectedProject.category_he
+                  : selectedProject.category_ar}
               </span>
               <h2 className="font-heading text-3xl md:text-4xl text-card-foreground mt-2 mb-4">
-                {projects[selectedProject].title}
+                {language === 'he'
+                  ? selectedProject.title_he
+                  : selectedProject.title_ar}
               </h2>
               <p className="text-muted-foreground text-lg mb-6">
-                {projects[selectedProject].description}
+                {language === 'he'
+                  ? selectedProject.description_he
+                  : selectedProject.description_ar}
               </p>
               <Button asChild variant="cta" size="lg">
                 <Link to={getLocalizedPath('/quote')}>

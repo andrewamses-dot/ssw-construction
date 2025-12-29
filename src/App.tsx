@@ -13,6 +13,9 @@ import TestimonialsPage from "@/pages/TestimonialsPage";
 import ContactPage from "@/pages/ContactPage";
 import QuotePage from "@/pages/QuotePage";
 import NotFound from "@/pages/NotFound";
+import AdminAuth from "@/pages/admin/AdminAuth";
+import AdminProjects from "@/pages/admin/AdminProjects";
+import AdminRoute from "@/components/admin/AdminRoute";
 
 const queryClient = new QueryClient();
 
@@ -44,6 +47,17 @@ const App = () => (
             <Route path="/ar/testimonials" element={<Layout><TestimonialsPage /></Layout>} />
             <Route path="/ar/contact" element={<Layout><ContactPage /></Layout>} />
             <Route path="/ar/quote" element={<Layout><QuotePage /></Layout>} />
+
+            {/* Admin Routes */}
+            <Route path="/admin/login" element={<AdminAuth />} />
+            <Route
+              path="/admin/projects"
+              element={
+                <AdminRoute>
+                  <AdminProjects />
+                </AdminRoute>
+              }
+            />
             
             {/* 404 */}
             <Route path="*" element={<NotFound />} />
