@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, LogIn, UserPlus } from 'lucide-react';
+import { Loader2, LogIn, UserPlus, Crown } from 'lucide-react';
 import { z } from 'zod';
+import { supabase } from '@/integrations/supabase/client';
 
 const authSchema = z.object({
   email: z.string().email('כתובת אימייל לא תקינה'),
@@ -95,11 +96,25 @@ const AdminAuth = () => {
             });
           }
         } else if (data?.user) {
-          toast({
-            title: 'נרשמת בהצלחה',
-            description: 'פנה למנהל המערכת להוספת הרשאות מנהל',
-          });
-          setIsLogin(true);
+          // Try to make first user an admin automatically
+          const { error: roleError } = await supabase
+            .from('user_roles')
+            .insert({ user_id: data.user.id, role: 'admin' });
+          
+          if (!roleError) {
+            toast({
+              title: 'ברוך הבא!',
+              description: 'הפכת למנהל הראשון של המערכת',
+            });
+            // Sign in to refresh the session with the new role
+            await signIn(email, password);
+          } else {
+            toast({
+              title: 'נרשמת בהצלחה',
+              description: 'פנה למנהל המערכת להוספת הרשאות מנהל',
+            });
+            setIsLogin(true);
+          }
         }
       }
     } catch (err) {
