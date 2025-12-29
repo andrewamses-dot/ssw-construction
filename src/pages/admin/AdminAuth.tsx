@@ -5,9 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, LogIn, UserPlus, Crown } from 'lucide-react';
+import { Loader2, LogIn } from 'lucide-react';
 import { z } from 'zod';
-import { supabase } from '@/integrations/supabase/client';
 
 const authSchema = z.object({
   email: z.string().email('כתובת אימייל לא תקינה'),
@@ -15,13 +14,12 @@ const authSchema = z.object({
 });
 
 const AdminAuth = () => {
-  const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   
-  const { signIn, signUp, user, isAdmin, loading } = useAuth();
+  const { signIn, user, isAdmin, loading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -57,65 +55,26 @@ const AdminAuth = () => {
     setSubmitting(true);
 
     try {
-      if (isLogin) {
-        const { error } = await signIn(email, password);
-        if (error) {
-          if (error.message.includes('Invalid login credentials')) {
-            toast({
-              title: 'שגיאה',
-              description: 'אימייל או סיסמה שגויים',
-              variant: 'destructive',
-            });
-          } else {
-            toast({
-              title: 'שגיאה',
-              description: error.message,
-              variant: 'destructive',
-            });
-          }
+      const { error } = await signIn(email, password);
+      if (error) {
+        if (error.message.includes('Invalid login credentials')) {
+          toast({
+            title: 'שגיאה',
+            description: 'אימייל או סיסמה שגויים',
+            variant: 'destructive',
+          });
         } else {
           toast({
-            title: 'התחברת בהצלחה',
-            description: 'מעביר ללוח הבקרה...',
+            title: 'שגיאה',
+            description: error.message,
+            variant: 'destructive',
           });
         }
       } else {
-        const { error, data } = await signUp(email, password);
-        if (error) {
-          if (error.message.includes('User already registered')) {
-            toast({
-              title: 'שגיאה',
-              description: 'משתמש עם אימייל זה כבר קיים',
-              variant: 'destructive',
-            });
-          } else {
-            toast({
-              title: 'שגיאה',
-              description: error.message,
-              variant: 'destructive',
-            });
-          }
-        } else if (data?.user) {
-          // Try to make first user an admin automatically
-          const { error: roleError } = await supabase
-            .from('user_roles')
-            .insert({ user_id: data.user.id, role: 'admin' });
-          
-          if (!roleError) {
-            toast({
-              title: 'ברוך הבא!',
-              description: 'הפכת למנהל הראשון של המערכת',
-            });
-            // Sign in to refresh the session with the new role
-            await signIn(email, password);
-          } else {
-            toast({
-              title: 'נרשמת בהצלחה',
-              description: 'פנה למנהל המערכת להוספת הרשאות מנהל',
-            });
-            setIsLogin(true);
-          }
-        }
+        toast({
+          title: 'התחברת בהצלחה',
+          description: 'מעביר ללוח הבקרה...',
+        });
       }
     } catch (err) {
       toast({
@@ -145,7 +104,7 @@ const AdminAuth = () => {
               לוח בקרה
             </h1>
             <p className="text-muted-foreground">
-              {isLogin ? 'התחברו לניהול הפרויקטים' : 'צרו חשבון מנהל חדש'}
+              התחברו לניהול הפרויקטים
             </p>
           </div>
 
@@ -192,37 +151,18 @@ const AdminAuth = () => {
               {submitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin ml-2" />
-                  {isLogin ? 'מתחבר...' : 'נרשם...'}
+                  מתחבר...
                 </>
               ) : (
                 <>
-                  {isLogin ? (
-                    <>
-                      <LogIn className="w-4 h-4 ml-2" />
-                      התחבר
-                    </>
-                  ) : (
-                    <>
-                      <UserPlus className="w-4 h-4 ml-2" />
-                      הרשמה
-                    </>
-                  )}
+                  <LogIn className="w-4 h-4 ml-2" />
+                  התחבר
                 </>
               )}
             </Button>
           </form>
 
           <div className="mt-6 text-center">
-            <button
-              type="button"
-              onClick={() => setIsLogin(!isLogin)}
-              className="text-primary hover:underline text-sm"
-            >
-              {isLogin ? 'אין לך חשבון? הירשם' : 'יש לך חשבון? התחבר'}
-            </button>
-          </div>
-
-          <div className="mt-4 text-center">
             <a
               href="/he"
               className="text-muted-foreground hover:text-foreground text-sm"
