@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import logoFull from '@/assets/logo-full.png';
 
 const QuotePage = () => {
   const { language, t } = useLanguage();
@@ -94,6 +95,15 @@ const QuotePage = () => {
       {/* Quote Form */}
       <section className="section-padding bg-background">
         <div className="container-custom mx-auto max-w-2xl">
+          {/* Logo */}
+          <div className="flex justify-center mb-8">
+            <img 
+              src={logoFull} 
+              alt="SSW עבודות גבס ושיפוצים" 
+              className="h-28 md:h-32 w-auto rounded-xl shadow-card"
+            />
+          </div>
+          
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Name */}
             <div>

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
+import logoFull from '@/assets/logo-full.png';
 
 const ServicesPage = () => {
   const { language, t } = useLanguage();
@@ -119,22 +120,36 @@ const ServicesPage = () => {
 
       {/* CTA Section */}
       <section className="section-padding bg-hero">
-        <div className="container-custom mx-auto text-center">
-          <h2 className="font-heading text-4xl md:text-5xl text-primary-foreground mb-6">
-            {language === 'he' ? 'מוכנים להתחיל?' : 'جاهزون للبدء؟'}
-          </h2>
-          <p className="text-secondary-foreground/80 text-lg mb-8 max-w-2xl mx-auto">
-            {language === 'he' 
-              ? 'צרו איתנו קשר לקבלת הצעת מחיר מותאמת אישית לפרויקט שלכם'
-              : 'تواصلوا معنا للحصول على عرض سعر مخصص لمشروعكم'
-            }
-          </p>
-          <Button asChild variant="hero" size="lg" className="px-8 py-6">
-            <Link to={getLocalizedPath('/quote')}>
-              {t('hero.cta')}
-              <ArrowLeft className="w-5 h-5" />
-            </Link>
-          </Button>
+        <div className="container-custom mx-auto">
+          <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
+            {/* Logo */}
+            <div className="lg:w-1/3">
+              <img 
+                src={logoFull} 
+                alt="SSW עבודות גבס ושיפוצים" 
+                className="h-40 md:h-48 lg:h-56 w-auto rounded-xl shadow-elevated mx-auto"
+              />
+            </div>
+            
+            {/* Content */}
+            <div className="lg:w-2/3 text-center lg:text-start">
+              <h2 className="font-heading text-4xl md:text-5xl text-primary-foreground mb-6">
+                {language === 'he' ? 'מוכנים להתחיל?' : 'جاهزون للبدء؟'}
+              </h2>
+              <p className="text-secondary-foreground/80 text-lg mb-8 max-w-2xl">
+                {language === 'he' 
+                  ? 'צרו איתנו קשר לקבלת הצעת מחיר מותאמת אישית לפרויקט שלכם'
+                  : 'تواصلوا معنا للحصول على عرض سعر مخصص لمشروعكم'
+                }
+              </p>
+              <Button asChild variant="hero" size="lg" className="px-8 py-6">
+                <Link to={getLocalizedPath('/quote')}>
+                  {t('hero.cta')}
+                  <ArrowLeft className="w-5 h-5" />
+                </Link>
+              </Button>
+            </div>
+          </div>
         </div>
       </section>
     </div>
