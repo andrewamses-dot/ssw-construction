@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { useProjects, Project, ProjectFormData } from '@/hooks/useProjects';
+import { useProjects, Project } from '@/hooks/useProjects';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import ProjectForm from '@/components/admin/ProjectForm';
+import ProjectForm, { SimpleProjectFormData } from '@/components/admin/ProjectForm';
 import {
   Plus,
   Pencil,
@@ -21,7 +21,7 @@ const AdminProjects = () => {
   const {
     projects,
     loading,
-    createProject,
+    createProjectWithMedia,
     updateProject,
     deleteProject,
     uploadMedia,
@@ -41,9 +41,9 @@ const AdminProjects = () => {
     navigate('/admin/login');
   };
 
-  const handleCreateProject = async (data: ProjectFormData) => {
+  const handleCreateProject = async (data: SimpleProjectFormData) => {
     setActionLoading(true);
-    const { error } = await createProject(data);
+    const { error } = await createProjectWithMedia(data.description, data.pendingFiles);
     setActionLoading(false);
 
     if (error) {
@@ -55,17 +55,20 @@ const AdminProjects = () => {
     } else {
       toast({
         title: 'הפרויקט נוצר בהצלחה',
-        description: 'כעת תוכלו להוסיף תמונות ווידאו',
+        description: 'تم إنشاء المشروع بنجاح',
       });
       setShowForm(false);
     }
   };
 
-  const handleUpdateProject = async (data: ProjectFormData) => {
+  const handleUpdateProject = async (data: SimpleProjectFormData) => {
     if (!editingProject) return;
 
     setActionLoading(true);
-    const { error } = await updateProject(editingProject.id, data);
+    const { error } = await updateProject(editingProject.id, {
+      description_he: data.description,
+      description_ar: data.description,
+    });
     setActionLoading(false);
 
     if (error) {

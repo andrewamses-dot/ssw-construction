@@ -26,13 +26,17 @@ export interface Project {
 }
 
 export interface ProjectFormData {
-  title_he: string;
-  title_ar: string;
-  description_he: string;
-  description_ar: string;
-  category_he: string;
-  category_ar: string;
-  is_featured: boolean;
+  title_he?: string;
+  title_ar?: string;
+  description_he?: string;
+  description_ar?: string;
+  category_he?: string;
+  category_ar?: string;
+  is_featured?: boolean;
+}
+
+export interface SimpleProjectData {
+  description: string;
 }
 
 export const useProjects = () => {
@@ -89,13 +93,13 @@ export const useProjects = () => {
       const { data, error } = await supabase
         .from('projects')
         .insert({
-          title_he: formData.title_he,
-          title_ar: formData.title_ar,
+          title_he: formData.title_he || '',
+          title_ar: formData.title_ar || '',
           description_he: formData.description_he || null,
           description_ar: formData.description_ar || null,
-          category_he: formData.category_he,
-          category_ar: formData.category_ar,
-          is_featured: formData.is_featured,
+          category_he: formData.category_he || '',
+          category_ar: formData.category_ar || '',
+          is_featured: formData.is_featured || false,
         })
         .select()
         .single();
@@ -105,6 +109,60 @@ export const useProjects = () => {
       return { data, error: null };
     } catch (err) {
       console.error('Error creating project:', err);
+      return { data: null, error: err };
+    }
+  };
+
+  const createProjectWithMedia = async (description: string, files: File[]) => {
+    try {
+      // Create the project first
+      const { data: project, error: projectError } = await supabase
+        .from('projects')
+        .insert({
+          title_he: '',
+          title_ar: '',
+          description_he: description,
+          description_ar: description,
+          category_he: '',
+          category_ar: '',
+          is_featured: false,
+        })
+        .select()
+        .single();
+
+      if (projectError) throw projectError;
+
+      // Upload all files
+      for (const file of files) {
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${project.id}/${Date.now()}-${Math.random().toString(36).substr(2, 9)}.${fileExt}`;
+        const mediaType = file.type.startsWith('video/') ? 'video' : 'image';
+
+        const { error: uploadError } = await supabase.storage
+          .from('project-media')
+          .upload(fileName, file);
+
+        if (uploadError) {
+          console.error('Error uploading file:', uploadError);
+          continue;
+        }
+
+        const { data: publicUrl } = supabase.storage
+          .from('project-media')
+          .getPublicUrl(fileName);
+
+        await supabase.from('project_media').insert({
+          project_id: project.id,
+          media_type: mediaType,
+          url: publicUrl.publicUrl,
+          is_primary: files.indexOf(file) === 0, // First file is primary
+        });
+      }
+
+      await fetchProjects();
+      return { data: project, error: null };
+    } catch (err) {
+      console.error('Error creating project with media:', err);
       return { data: null, error: err };
     }
   };
@@ -235,6 +293,7 @@ export const useProjects = () => {
     error,
     fetchProjects,
     createProject,
+    createProjectWithMedia,
     updateProject,
     deleteProject,
     uploadMedia,
