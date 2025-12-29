@@ -6,6 +6,7 @@ import heroImage from '@/assets/hero-construction.jpg';
 import project1 from '@/assets/project-1.jpg';
 import project2 from '@/assets/project-2.jpg';
 import project3 from '@/assets/project-3.jpg';
+import logoFull from '@/assets/logo-full.png';
 
 const HeroSection = () => {
   const { language, t } = useLanguage();
@@ -223,29 +224,43 @@ const CTASection = () => {
 
   return (
     <section className="section-padding bg-hero">
-      <div className="container-custom mx-auto text-center">
-        <h2 className="font-heading text-4xl md:text-5xl lg:text-6xl text-primary-foreground mb-6">
-          {language === 'he' ? 'מוכנים להתחיל?' : 'جاهزون للبدء؟'}
-        </h2>
-        <p className="text-secondary-foreground/80 text-lg mb-8 max-w-2xl mx-auto">
-          {language === 'he' 
-            ? 'קבלו הצעת מחיר חינמית ללא התחייבות. נשמח לעזור בפרויקט הבא שלכם!'
-            : 'احصلوا على عرض سعر مجاني بدون التزام. يسعدنا مساعدتكم في مشروعكم القادم!'
-          }
-        </p>
-        <div className="flex flex-wrap justify-center gap-4">
-          <Button asChild variant="hero" size="lg" className="px-8 py-6">
-            <Link to={getLocalizedPath('/quote')}>
-              {t('hero.cta')}
-              <ArrowLeft className="w-5 h-5" />
-            </Link>
-          </Button>
-          <Button asChild variant="heroOutline" size="lg" className="px-8 py-6">
-            <a href="tel:0502028834">
-              <Phone className="w-5 h-5" />
-              050-202-8834
-            </a>
-          </Button>
+      <div className="container-custom mx-auto">
+        <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
+          {/* Logo */}
+          <div className="lg:w-1/3">
+            <img 
+              src={logoFull} 
+              alt="SSW עבודות גבס ושיפוצים" 
+              className="h-48 md:h-56 lg:h-64 w-auto rounded-xl shadow-elevated mx-auto"
+            />
+          </div>
+          
+          {/* Content */}
+          <div className="lg:w-2/3 text-center lg:text-start">
+            <h2 className="font-heading text-4xl md:text-5xl lg:text-6xl text-primary-foreground mb-6">
+              {language === 'he' ? 'מוכנים להתחיל?' : 'جاهزون للبدء؟'}
+            </h2>
+            <p className="text-secondary-foreground/80 text-lg mb-8 max-w-2xl">
+              {language === 'he' 
+                ? 'קבלו הצעת מחיר חינמית ללא התחייבות. נשמח לעזור בפרויקט הבא שלכם!'
+                : 'احصلوا على عرض سعر مجاني بدون التزام. يسعدنا مساعدتكم في مشروعكم القادم!'
+              }
+            </p>
+            <div className="flex flex-wrap justify-center lg:justify-start gap-4">
+              <Button asChild variant="hero" size="lg" className="px-8 py-6">
+                <Link to={getLocalizedPath('/quote')}>
+                  {t('hero.cta')}
+                  <ArrowLeft className="w-5 h-5" />
+                </Link>
+              </Button>
+              <Button asChild variant="heroOutline" size="lg" className="px-8 py-6">
+                <a href="tel:0502028834">
+                  <Phone className="w-5 h-5" />
+                  050-202-8834
+                </a>
+              </Button>
+            </div>
+          </div>
         </div>
       </div>
     </section>

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import logoFull from '@/assets/logo-full.png';
 
 const ContactPage = () => {
   const { language, t } = useLanguage();
@@ -53,6 +54,15 @@ const ContactPage = () => {
           <div className="grid lg:grid-cols-2 gap-12">
             {/* Contact Info */}
             <div>
+              {/* Logo at top */}
+              <div className="mb-8 flex justify-center lg:justify-start">
+                <img 
+                  src={logoFull} 
+                  alt="SSW עבודות גבס ושיפוצים" 
+                  className="h-32 md:h-40 w-auto rounded-xl shadow-card"
+                />
+              </div>
+              
               <h2 className="font-heading text-3xl text-foreground mb-8">
                 {language === 'he' ? 'דרכי יצירת קשר' : 'طرق التواصل'}
               </h2>

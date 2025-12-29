@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, Facebook, Instagram } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import logoFull from '@/assets/logo-full.png';
 
 const Footer = () => {
   const { language, t } = useLanguage();
@@ -41,16 +42,13 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
           {/* Company Info */}
           <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-gradient-orange rounded-lg flex items-center justify-center">
-                <span className="text-primary-foreground font-heading text-2xl">SSW</span>
-              </div>
-              <div>
-                <h3 className="font-heading text-xl text-primary-foreground">
-                  {language === 'he' ? 'SSW קבלנות ובנייה' : 'SSW للإنشاءات والمقاولات'}
-                </h3>
-              </div>
-            </div>
+            <Link to={getLocalizedPath('/')} className="block">
+              <img 
+                src={logoFull} 
+                alt="SSW עבודות גבס ושיפוצים" 
+                className="h-24 w-auto rounded-lg shadow-card"
+              />
+            </Link>
             <p className="text-secondary-foreground/70 leading-relaxed">
               {t('footer.description')}
             </p>

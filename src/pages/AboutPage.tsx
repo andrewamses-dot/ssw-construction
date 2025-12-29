@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { CheckCircle, Users, Target, Shield, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
+import logoFull from '@/assets/logo-full.png';
 
 const AboutPage = () => {
   const { language, t } = useLanguage();
@@ -63,20 +64,31 @@ const AboutPage = () => {
                 </Link>
               </Button>
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              {stats.map((stat, index) => (
-                <div
-                  key={index}
-                  className="bg-card rounded-xl p-6 text-center shadow-card border border-border"
-                >
-                  <div className="font-heading text-4xl md:text-5xl text-primary mb-2">
-                    {stat.number}
+            <div className="space-y-6">
+              {/* Logo Image */}
+              <div className="flex justify-center">
+                <img 
+                  src={logoFull} 
+                  alt="SSW עבודות גבס ושיפוצים" 
+                  className="h-40 md:h-48 w-auto rounded-xl shadow-elevated"
+                />
+              </div>
+              {/* Stats Grid */}
+              <div className="grid grid-cols-2 gap-4">
+                {stats.map((stat, index) => (
+                  <div
+                    key={index}
+                    className="bg-card rounded-xl p-6 text-center shadow-card border border-border"
+                  >
+                    <div className="font-heading text-4xl md:text-5xl text-primary mb-2">
+                      {stat.number}
+                    </div>
+                    <div className="text-muted-foreground font-medium">
+                      {stat.label}
+                    </div>
                   </div>
-                  <div className="text-muted-foreground font-medium">
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         </div>
