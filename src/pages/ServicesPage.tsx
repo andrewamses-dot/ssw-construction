@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import logoFull from '@/assets/logo-full.png';
 import serviceFinishing from '@/assets/service-finishing.jpg';
 import serviceGypsum from '@/assets/service-gypsum.jpg';
+import serviceElectrical from '@/assets/service-electrical.jpg';
 
 const ServicesPage = () => {
   const { language, t } = useLanguage();
@@ -34,7 +35,7 @@ const ServicesPage = () => {
     {
       key: 'electrical',
       icon: '⚡',
-      image: null,
+      image: serviceElectrical,
       features: language === 'he' 
         ? ['חיווט מלא', 'לוחות חשמל', 'תאורה חכמה', 'בדיקות בטיחות']
         : ['تمديدات كاملة', 'لوحات كهربائية', 'إضاءة ذكية', 'فحوصات سلامة'],
