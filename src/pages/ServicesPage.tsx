@@ -3,6 +3,7 @@ import { ArrowLeft, CheckCircle } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import logoFull from '@/assets/logo-full.png';
+import serviceFinishing from '@/assets/service-finishing.jpg';
 
 const ServicesPage = () => {
   const { language, t } = useLanguage();
@@ -16,6 +17,7 @@ const ServicesPage = () => {
     {
       key: 'finishing',
       icon: '🏠',
+      image: serviceFinishing,
       features: language === 'he' 
         ? ['פרויקטים מהיסוד', 'תכנון מלא', 'ליווי צמוד', 'אחריות מלאה']
         : ['مشاريع من الأساس', 'تخطيط كامل', 'متابعة مستمرة', 'ضمان كامل'],
@@ -23,6 +25,7 @@ const ServicesPage = () => {
     {
       key: 'gypsum',
       icon: '🔲',
+      image: null,
       features: language === 'he' 
         ? ['תקרות מעוצבות', 'קירות הפרדה', 'עיצובים מיוחדים', 'תאורה נסתרת']
         : ['أسقف مصممة', 'جدران فاصلة', 'تصاميم خاصة', 'إضاءة مخفية'],
@@ -30,6 +33,7 @@ const ServicesPage = () => {
     {
       key: 'electrical',
       icon: '⚡',
+      image: null,
       features: language === 'he' 
         ? ['חיווט מלא', 'לוחות חשמל', 'תאורה חכמה', 'בדיקות בטיחות']
         : ['تمديدات كاملة', 'لوحات كهربائية', 'إضاءة ذكية', 'فحوصات سلامة'],
@@ -37,6 +41,7 @@ const ServicesPage = () => {
     {
       key: 'plumbing',
       icon: '🔧',
+      image: null,
       features: language === 'he' 
         ? ['צנרת מים', 'ביוב וניקוז', 'דודי שמש', 'תיקון נזילות']
         : ['أنابيب مياه', 'صرف صحي', 'سخانات شمسية', 'إصلاح تسربات'],
@@ -44,6 +49,7 @@ const ServicesPage = () => {
     {
       key: 'tiling',
       icon: '🪨',
+      image: null,
       features: language === 'he' 
         ? ['ריצוף רצפות', 'חיפוי קירות', 'פסיפס', 'שיש וגרניט']
         : ['تبليط أرضيات', 'كسوة جدران', 'فسيفساء', 'رخام وجرانيت'],
@@ -51,6 +57,7 @@ const ServicesPage = () => {
     {
       key: 'painting',
       icon: '🎨',
+      image: null,
       features: language === 'he' 
         ? ['צביעה פנימית', 'צביעה חיצונית', 'טפטים', 'אפקטים מיוחדים']
         : ['دهان داخلي', 'دهان خارجي', 'ورق جدران', 'تأثيرات خاصة'],
@@ -108,8 +115,18 @@ const ServicesPage = () => {
                   </Button>
                 </div>
                 <div className={`${index % 2 === 1 ? 'lg:order-1' : ''}`}>
-                  <div className="aspect-video bg-gradient-to-br from-charcoal to-charcoal-light rounded-xl flex items-center justify-center shadow-elevated">
-                    <span className="text-8xl opacity-50">{service.icon}</span>
+                  <div className="aspect-video rounded-xl overflow-hidden shadow-elevated">
+                    {service.image ? (
+                      <img 
+                        src={service.image} 
+                        alt={t(`services.${service.key}`)}
+                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-charcoal to-charcoal-light flex items-center justify-center">
+                        <span className="text-8xl opacity-50">{service.icon}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
