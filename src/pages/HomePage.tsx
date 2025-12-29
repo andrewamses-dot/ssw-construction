@@ -8,6 +8,7 @@ import project2 from '@/assets/project-2.jpg';
 import project3 from '@/assets/project-3.jpg';
 import logoFull from '@/assets/logo-full.png';
 import companyVideo from '@/assets/company-video.mp4';
+import serviceFinishing from '@/assets/service-finishing.jpg';
 
 const VideoSection = () => {
   const { t } = useLanguage();
@@ -153,12 +154,12 @@ const ServicesPreview = () => {
   };
 
   const services = [
-    { key: 'finishing', icon: '🏠' },
-    { key: 'gypsum', icon: '🔲' },
-    { key: 'electrical', icon: '⚡' },
-    { key: 'plumbing', icon: '🔧' },
-    { key: 'tiling', icon: '🪨' },
-    { key: 'painting', icon: '🎨' },
+    { key: 'finishing', icon: '🏠', image: serviceFinishing },
+    { key: 'gypsum', icon: '🔲', image: null },
+    { key: 'electrical', icon: '⚡', image: null },
+    { key: 'plumbing', icon: '🔧', image: null },
+    { key: 'tiling', icon: '🪨', image: null },
+    { key: 'painting', icon: '🎨', image: null },
   ];
 
   return (
@@ -180,19 +181,38 @@ const ServicesPreview = () => {
             <Link
               key={service.key}
               to={getLocalizedPath('/services')}
-              className="group bg-card rounded-xl p-6 shadow-card hover:shadow-elevated transition-all duration-300 hover:-translate-y-1 border border-border"
+              className="group bg-card rounded-xl overflow-hidden shadow-card hover:shadow-elevated transition-all duration-300 hover:-translate-y-1 border border-border"
             >
-              <div className="text-4xl mb-4">{service.icon}</div>
-              <h3 className="font-heading text-2xl text-card-foreground mb-2 group-hover:text-primary transition-colors">
-                {t(`services.${service.key}`)}
-              </h3>
-              <p className="text-muted-foreground mb-4">
-                {t(`services.${service.key}.desc`)}
-              </p>
-              <span className="inline-flex items-center gap-2 text-primary font-medium group-hover:gap-3 transition-all">
-                {t('services.learnMore')}
-                <ArrowLeft className="w-4 h-4" />
-              </span>
+              {/* Service Image or Icon */}
+              <div className="relative h-40 overflow-hidden">
+                {service.image ? (
+                  <img 
+                    src={service.image} 
+                    alt={t(`services.${service.key}`)}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-charcoal to-charcoal-light flex items-center justify-center">
+                    <span className="text-6xl opacity-50">{service.icon}</span>
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-charcoal/60 to-transparent" />
+                <div className="absolute bottom-3 right-3 text-3xl">{service.icon}</div>
+              </div>
+              
+              {/* Content */}
+              <div className="p-6">
+                <h3 className="font-heading text-2xl text-card-foreground mb-2 group-hover:text-primary transition-colors">
+                  {t(`services.${service.key}`)}
+                </h3>
+                <p className="text-muted-foreground mb-4">
+                  {t(`services.${service.key}.desc`)}
+                </p>
+                <span className="inline-flex items-center gap-2 text-primary font-medium group-hover:gap-3 transition-all">
+                  {t('services.learnMore')}
+                  <ArrowLeft className="w-4 h-4" />
+                </span>
+              </div>
             </Link>
           ))}
         </div>
