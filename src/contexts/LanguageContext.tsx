@@ -98,6 +98,10 @@ const translations: Record<Language, Record<string, string>> = {
     'cta.whatsapp': 'וואטסאפ',
     'cta.call': 'התקשרו',
     'cta.free': 'ייעוץ חינם',
+
+    // Video
+    'video.title': 'צפו בעבודות שלנו',
+    'video.subtitle': 'איכות, מקצועיות וניסיון של יותר מ-10 שנים',
   },
   ar: {
     // Navigation
@@ -187,6 +191,10 @@ const translations: Record<Language, Record<string, string>> = {
     'cta.whatsapp': 'واتساب',
     'cta.call': 'اتصل',
     'cta.free': 'استشارة مجانية',
+
+    // Video
+    'video.title': 'شاهدوا أعمالنا',
+    'video.subtitle': 'جودة، احترافية وخبرة أكثر من 10 سنوات',
   },
 };
 

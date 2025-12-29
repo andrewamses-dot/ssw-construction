@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Phone, Clock, Award, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Phone, Clock, Award, CheckCircle, Play } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import heroImage from '@/assets/hero-construction.jpg';
@@ -7,6 +7,56 @@ import project1 from '@/assets/project-1.jpg';
 import project2 from '@/assets/project-2.jpg';
 import project3 from '@/assets/project-3.jpg';
 import logoFull from '@/assets/logo-full.png';
+import companyVideo from '@/assets/company-video.mp4';
+
+const VideoSection = () => {
+  const { t } = useLanguage();
+
+  return (
+    <section className="py-20 bg-charcoal">
+      <div className="container-custom mx-auto px-4">
+        {/* Section Header */}
+        <div className="text-center mb-12 animate-fade-in">
+          <h2 className="font-heading text-4xl md:text-5xl lg:text-6xl text-primary-foreground mb-4">
+            {t('video.title')}
+          </h2>
+          <p className="text-secondary-foreground/70 text-lg max-w-2xl mx-auto">
+            {t('video.subtitle')}
+          </p>
+        </div>
+
+        {/* Video Player */}
+        <div className="max-w-5xl mx-auto animate-slide-up">
+          <div className="relative rounded-2xl overflow-hidden shadow-elevated border-2 border-primary/20 bg-charcoal-dark group">
+            {/* Decorative corner accents */}
+            <div className="absolute top-0 left-0 w-16 h-16 border-t-4 border-l-4 border-primary rounded-tl-2xl z-10" />
+            <div className="absolute top-0 right-0 w-16 h-16 border-t-4 border-r-4 border-primary rounded-tr-2xl z-10" />
+            <div className="absolute bottom-0 left-0 w-16 h-16 border-b-4 border-l-4 border-primary rounded-bl-2xl z-10" />
+            <div className="absolute bottom-0 right-0 w-16 h-16 border-b-4 border-r-4 border-primary rounded-br-2xl z-10" />
+            
+            <video
+              controls
+              className="w-full aspect-video"
+              poster={project1}
+              preload="metadata"
+            >
+              <source src={companyVideo} type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+          </div>
+          
+          {/* Play indicator text */}
+          <div className="flex items-center justify-center gap-2 mt-6 text-secondary-foreground/60">
+            <Play className="w-5 h-5 text-primary" />
+            <span className="text-sm font-medium">
+              {t('video.subtitle')}
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
 
 const HeroSection = () => {
   const { language, t } = useLanguage();
@@ -299,6 +349,7 @@ const HomePage = () => {
   return (
     <>
       <HeroSection />
+      <VideoSection />
       <ServicesPreview />
       <ProjectsPreview />
       <CTASection />
