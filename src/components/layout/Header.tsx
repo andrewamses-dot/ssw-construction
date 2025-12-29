@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Phone } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
+import logo from '@/assets/logo.png';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -34,15 +35,12 @@ const Header = () => {
       <div className="container-custom mx-auto">
         <div className="flex items-center justify-between h-16 md:h-20 px-4">
           {/* Logo */}
-          <Link to={getLocalizedPath('/')} className="flex items-center gap-2">
-            <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-orange rounded-lg flex items-center justify-center">
-              <span className="text-primary-foreground font-heading text-xl md:text-2xl">SSW</span>
-            </div>
-            <div className="hidden sm:block">
-              <span className="text-primary-foreground font-heading text-lg md:text-xl tracking-wide">
-                {language === 'he' ? 'קבלנות ובנייה' : 'للإنشاءات والمقاولات'}
-              </span>
-            </div>
+          <Link to={getLocalizedPath('/')} className="flex items-center">
+            <img 
+              src={logo} 
+              alt="SSW עבודות גבס ושיפוצים" 
+              className="h-12 md:h-16 w-auto"
+            />
           </Link>
 
           {/* Desktop Navigation */}
