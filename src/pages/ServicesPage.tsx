@@ -7,6 +7,7 @@ import serviceFinishing from '@/assets/service-finishing.jpg';
 import serviceGypsum from '@/assets/service-gypsum.jpg';
 import serviceElectrical from '@/assets/service-electrical.jpg';
 import servicePlumbing from '@/assets/service-plumbing.jpg';
+import serviceTiling from '@/assets/service-tiling.jpg';
 
 const ServicesPage = () => {
   const { language, t } = useLanguage();
@@ -52,7 +53,7 @@ const ServicesPage = () => {
     {
       key: 'tiling',
       icon: '🪨',
-      image: null,
+      image: serviceTiling,
       features: language === 'he' 
         ? ['ריצוף רצפות', 'חיפוי קירות', 'פסיפס', 'שיש וגרניט']
         : ['تبليط أرضيات', 'كسوة جدران', 'فسيفساء', 'رخام وجرانيت'],
