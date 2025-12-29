@@ -67,16 +67,16 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          category_ar: string
-          category_he: string
+          category_ar?: string
+          category_he?: string
           created_at?: string
           description_ar?: string | null
           description_he?: string | null
           display_order?: number | null
           id?: string
           is_featured?: boolean | null
-          title_ar: string
-          title_he: string
+          title_ar?: string
+          title_he?: string
           updated_at?: string
         }
         Update: {

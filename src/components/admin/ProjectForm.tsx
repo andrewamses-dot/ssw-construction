@@ -1,20 +1,29 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { X, Upload, Image, Video, Star, Trash2, Loader2 } from 'lucide-react';
-import { Project, ProjectFormData, ProjectMedia } from '@/hooks/useProjects';
+import { Project, ProjectMedia } from '@/hooks/useProjects';
+
+export interface SimpleProjectFormData {
+  description: string;
+  pendingFiles: File[];
+}
 
 interface ProjectFormProps {
   project?: Project | null;
-  onSubmit: (data: ProjectFormData) => Promise<void>;
+  onSubmit: (data: SimpleProjectFormData) => Promise<void>;
   onUploadMedia?: (file: File, type: 'image' | 'video') => Promise<void>;
   onDeleteMedia?: (mediaId: string, url: string) => Promise<void>;
   onSetPrimaryMedia?: (mediaId: string) => Promise<void>;
   onClose: () => void;
   loading?: boolean;
+}
+
+interface PendingFile {
+  file: File;
+  preview: string;
+  type: 'image' | 'video';
 }
 
 const ProjectForm = ({
@@ -26,50 +35,98 @@ const ProjectForm = ({
   onClose,
   loading = false,
 }: ProjectFormProps) => {
-  const [formData, setFormData] = useState<ProjectFormData>({
-    title_he: project?.title_he || '',
-    title_ar: project?.title_ar || '',
-    description_he: project?.description_he || '',
-    description_ar: project?.description_ar || '',
-    category_he: project?.category_he || '',
-    category_ar: project?.category_ar || '',
-    is_featured: project?.is_featured || false,
-  });
+  const [description, setDescription] = useState(project?.description_he || project?.description_ar || '');
+  const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSubmit(formData);
+    await onSubmit({
+      description,
+      pendingFiles: pendingFiles.map(pf => pf.file),
+    });
   };
+
+  const addFiles = useCallback((files: FileList | File[]) => {
+    const newFiles: PendingFile[] = [];
+    
+    Array.from(files).forEach(file => {
+      const type = file.type.startsWith('video/') ? 'video' : 'image';
+      const preview = URL.createObjectURL(file);
+      newFiles.push({ file, preview, type });
+    });
+    
+    setPendingFiles(prev => [...prev, ...newFiles]);
+  }, []);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (!files || !onUploadMedia) return;
+    if (!files) return;
 
-    setUploading(true);
-    for (const file of Array.from(files)) {
-      const type = file.type.startsWith('video/') ? 'video' : 'image';
-      await onUploadMedia(file, type);
+    if (project && onUploadMedia) {
+      // For existing projects, upload immediately
+      setUploading(true);
+      for (const file of Array.from(files)) {
+        const type = file.type.startsWith('video/') ? 'video' : 'image';
+        await onUploadMedia(file, type);
+      }
+      setUploading(false);
+    } else {
+      // For new projects, store locally
+      addFiles(files);
     }
-    setUploading(false);
 
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
   };
 
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+  };
+
+  const handleDrop = async (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    
+    const files = e.dataTransfer.files;
+    if (!files.length) return;
+
+    if (project && onUploadMedia) {
+      setUploading(true);
+      for (const file of Array.from(files)) {
+        const type = file.type.startsWith('video/') ? 'video' : 'image';
+        await onUploadMedia(file, type);
+      }
+      setUploading(false);
+    } else {
+      addFiles(files);
+    }
+  };
+
+  const removePendingFile = (index: number) => {
+    setPendingFiles(prev => {
+      const updated = [...prev];
+      URL.revokeObjectURL(updated[index].preview);
+      updated.splice(index, 1);
+      return updated;
+    });
+  };
+
+  const totalMediaCount = (project?.media?.length || 0) + pendingFiles.length;
+
   return (
     <div className="fixed inset-0 bg-charcoal/90 z-50 flex items-center justify-center p-4">
       <div
-        className="bg-card rounded-xl overflow-hidden max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+        className="bg-card rounded-xl overflow-hidden max-w-3xl w-full max-h-[90vh] overflow-y-auto"
         dir="rtl"
       >
         <div className="flex items-center justify-between p-6 border-b border-border">
@@ -85,131 +142,113 @@ const ProjectForm = ({
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
-          {/* Titles */}
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="title_he">כותרת (עברית)</Label>
-              <Input
-                id="title_he"
-                name="title_he"
-                value={formData.title_he}
-                onChange={handleChange}
-                required
-                placeholder="הזינו כותרת בעברית"
+          {/* Upload Area */}
+          <div className="space-y-4">
+            <Label className="text-lg">صور وفيديوهات / תמונות ווידאו</Label>
+            
+            {/* Drop Zone */}
+            <div
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              onClick={() => fileInputRef.current?.click()}
+              className={`
+                border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all
+                ${isDragOver 
+                  ? 'border-primary bg-primary/10' 
+                  : 'border-border hover:border-primary/50 hover:bg-muted/50'
+                }
+              `}
+            >
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*,video/*"
+                multiple
+                onChange={handleFileSelect}
+                className="hidden"
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="title_ar">כותרת (ערבית)</Label>
-              <Input
-                id="title_ar"
-                name="title_ar"
-                value={formData.title_ar}
-                onChange={handleChange}
-                required
-                placeholder="أدخل العنوان بالعربية"
-              />
-            </div>
-          </div>
-
-          {/* Categories */}
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="category_he">קטגוריה (עברית)</Label>
-              <Input
-                id="category_he"
-                name="category_he"
-                value={formData.category_he}
-                onChange={handleChange}
-                required
-                placeholder="לדוגמה: גמר טורנקי"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="category_ar">קטגוריה (ערבית)</Label>
-              <Input
-                id="category_ar"
-                name="category_ar"
-                value={formData.category_ar}
-                onChange={handleChange}
-                required
-                placeholder="مثال: تشطيبات متكاملة"
-              />
-            </div>
-          </div>
-
-          {/* Descriptions */}
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="description_he">תיאור (עברית)</Label>
-              <Textarea
-                id="description_he"
-                name="description_he"
-                value={formData.description_he}
-                onChange={handleChange}
-                rows={3}
-                placeholder="תיאור מפורט של הפרויקט"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="description_ar">תיאור (ערבית)</Label>
-              <Textarea
-                id="description_ar"
-                name="description_ar"
-                value={formData.description_ar}
-                onChange={handleChange}
-                rows={3}
-                placeholder="وصف تفصيلي للمشروع"
-              />
-            </div>
-          </div>
-
-          {/* Featured Toggle */}
-          <div className="flex items-center gap-3">
-            <Switch
-              id="is_featured"
-              checked={formData.is_featured}
-              onCheckedChange={(checked) =>
-                setFormData((prev) => ({ ...prev, is_featured: checked }))
-              }
-            />
-            <Label htmlFor="is_featured" className="cursor-pointer">
-              פרויקט מומלץ (יוצג ראשון)
-            </Label>
-          </div>
-
-          {/* Media Upload - Only for existing projects */}
-          {project && onUploadMedia && (
-            <div className="space-y-4">
-              <Label>תמונות ווידאו</Label>
               
-              {/* Upload Button */}
-              <div className="flex gap-2">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*,video/*"
-                  multiple
-                  onChange={handleFileSelect}
-                  className="hidden"
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={uploading}
-                >
-                  {uploading ? (
-                    <Loader2 className="w-4 h-4 animate-spin ml-2" />
-                  ) : (
-                    <Upload className="w-4 h-4 ml-2" />
-                  )}
-                  העלאת קבצים
-                </Button>
-              </div>
+              {uploading ? (
+                <div className="flex flex-col items-center gap-3">
+                  <Loader2 className="w-12 h-12 text-primary animate-spin" />
+                  <p className="text-muted-foreground">جاري الرفع... / מעלה...</p>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center gap-3">
+                  <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
+                    <Upload className="w-8 h-8 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-card-foreground font-medium">
+                      اضغط أو اسحب الملفات هنا
+                    </p>
+                    <p className="text-muted-foreground text-sm mt-1">
+                      לחץ או גרור קבצים לכאן
+                    </p>
+                  </div>
+                  <p className="text-muted-foreground text-xs">
+                    صور وفيديوهات (JPG, PNG, MP4, MOV)
+                  </p>
+                </div>
+              )}
+            </div>
 
-              {/* Media Grid */}
-              {project.media && project.media.length > 0 && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {/* Pending Files Preview (for new projects) */}
+            {pendingFiles.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-sm text-muted-foreground">
+                  ملفات مختارة ({pendingFiles.length}) / קבצים נבחרו
+                </p>
+                <div className="grid grid-cols-3 md:grid-cols-4 gap-3">
+                  {pendingFiles.map((pf, index) => (
+                    <div
+                      key={index}
+                      className="relative group aspect-square rounded-lg overflow-hidden bg-muted"
+                    >
+                      {pf.type === 'image' ? (
+                        <img
+                          src={pf.preview}
+                          alt=""
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <video
+                          src={pf.preview}
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                      
+                      {/* Type Badge */}
+                      <div className="absolute top-2 right-2 bg-charcoal/80 rounded p-1">
+                        {pf.type === 'image' ? (
+                          <Image className="w-3 h-3 text-primary-foreground" />
+                        ) : (
+                          <Video className="w-3 h-3 text-primary-foreground" />
+                        )}
+                      </div>
+
+                      {/* Remove Button */}
+                      <button
+                        type="button"
+                        onClick={() => removePendingFile(index)}
+                        className="absolute top-2 left-2 w-6 h-6 bg-destructive rounded-full flex items-center justify-center text-destructive-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Existing Media Grid (for editing) */}
+            {project && project.media && project.media.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-sm text-muted-foreground">
+                  ملفات مرفوعة ({project.media.length}) / קבצים שהועלו
+                </p>
+                <div className="grid grid-cols-3 md:grid-cols-4 gap-3">
                   {project.media.map((media: ProjectMedia) => (
                     <div
                       key={media.id}
@@ -231,16 +270,16 @@ const ProjectForm = ({
                       {/* Media Type Badge */}
                       <div className="absolute top-2 right-2 bg-charcoal/80 rounded p-1">
                         {media.media_type === 'image' ? (
-                          <Image className="w-4 h-4 text-primary-foreground" />
+                          <Image className="w-3 h-3 text-primary-foreground" />
                         ) : (
-                          <Video className="w-4 h-4 text-primary-foreground" />
+                          <Video className="w-3 h-3 text-primary-foreground" />
                         )}
                       </div>
 
                       {/* Primary Badge */}
                       {media.is_primary && (
                         <div className="absolute top-2 left-2 bg-primary rounded p-1">
-                          <Star className="w-4 h-4 text-primary-foreground" />
+                          <Star className="w-3 h-3 text-primary-foreground" />
                         </div>
                       )}
 
@@ -250,46 +289,66 @@ const ProjectForm = ({
                           <button
                             type="button"
                             onClick={() => onSetPrimaryMedia(media.id)}
-                            className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-primary-foreground hover:bg-primary/90"
+                            className="w-7 h-7 bg-primary rounded-full flex items-center justify-center text-primary-foreground hover:bg-primary/90"
                             title="הגדר כתמונה ראשית"
                           >
-                            <Star className="w-4 h-4" />
+                            <Star className="w-3 h-3" />
                           </button>
                         )}
                         {onDeleteMedia && (
                           <button
                             type="button"
                             onClick={() => onDeleteMedia(media.id, media.url)}
-                            className="w-8 h-8 bg-destructive rounded-full flex items-center justify-center text-destructive-foreground hover:bg-destructive/90"
+                            className="w-7 h-7 bg-destructive rounded-full flex items-center justify-center text-destructive-foreground hover:bg-destructive/90"
                             title="מחק"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-3 h-3" />
                           </button>
                         )}
                       </div>
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
-          )}
+              </div>
+            )}
+          </div>
+
+          {/* Description */}
+          <div className="space-y-2">
+            <Label htmlFor="description" className="text-lg">
+              وصف المشروع / תיאור הפרויקט
+            </Label>
+            <Textarea
+              id="description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={4}
+              placeholder="أضف وصفاً للمشروع... / הוסף תיאור לפרויקט..."
+              className="resize-none"
+            />
+          </div>
 
           {/* Actions */}
           <div className="flex gap-3 pt-4 border-t border-border">
-            <Button type="submit" variant="cta" disabled={loading}>
+            <Button 
+              type="submit" 
+              variant="cta" 
+              disabled={loading || (pendingFiles.length === 0 && !project)}
+              className="flex-1"
+            >
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin ml-2" />
-                  שומר...
+                  جاري الحفظ... / שומר...
                 </>
               ) : project ? (
-                'שמור שינויים'
+                'שמור שינויים / حفظ التغييرات'
               ) : (
-                'צור פרויקט'
+                `צור פרויקט / إنشاء مشروع ${pendingFiles.length > 0 ? `(${pendingFiles.length} קבצים)` : ''}`
               )}
             </Button>
             <Button type="button" variant="outline" onClick={onClose}>
-              ביטול
+              ביטול / إلغاء
             </Button>
           </div>
         </form>
