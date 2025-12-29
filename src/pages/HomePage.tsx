@@ -13,6 +13,7 @@ import serviceGypsum from '@/assets/service-gypsum.jpg';
 import serviceElectrical from '@/assets/service-electrical.jpg';
 import servicePlumbing from '@/assets/service-plumbing.jpg';
 import serviceTiling from '@/assets/service-tiling.jpg';
+import servicePainting from '@/assets/service-painting.jpg';
 
 const VideoSection = () => {
   const { t } = useLanguage();
@@ -163,7 +164,7 @@ const ServicesPreview = () => {
     { key: 'electrical', icon: '⚡', image: serviceElectrical },
     { key: 'plumbing', icon: '🔧', image: servicePlumbing },
     { key: 'tiling', icon: '🪨', image: serviceTiling },
-    { key: 'painting', icon: '🎨', image: null },
+    { key: 'painting', icon: '🎨', image: servicePainting },
   ];
 
   return (

@@ -8,6 +8,7 @@ import serviceGypsum from '@/assets/service-gypsum.jpg';
 import serviceElectrical from '@/assets/service-electrical.jpg';
 import servicePlumbing from '@/assets/service-plumbing.jpg';
 import serviceTiling from '@/assets/service-tiling.jpg';
+import servicePainting from '@/assets/service-painting.jpg';
 
 const ServicesPage = () => {
   const { language, t } = useLanguage();
@@ -61,7 +62,7 @@ const ServicesPage = () => {
     {
       key: 'painting',
       icon: '🎨',
-      image: null,
+      image: servicePainting,
       features: language === 'he' 
         ? ['צביעה פנימית', 'צביעה חיצונית', 'טפטים', 'אפקטים מיוחדים']
         : ['دهان داخلي', 'دهان خارجي', 'ورق جدران', 'تأثيرات خاصة'],
