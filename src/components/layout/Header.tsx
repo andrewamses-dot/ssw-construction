@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Phone } from 'lucide-react';
+import { Menu, X, Phone, Settings2 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import logo from '@/assets/logo.png';
@@ -103,8 +103,9 @@ const Header = () => {
             {/* Admin Link */}
             <Link
               to="/admin/login"
-              className="hidden lg:flex items-center gap-1 text-muted-foreground/60 hover:text-primary transition-colors text-xs"
+              className="flex items-center gap-2 text-secondary-foreground/80 hover:text-primary transition-colors text-sm bg-charcoal-light/50 px-3 py-1.5 rounded-lg"
             >
+              <Settings2 className="w-4 h-4" />
               {language === 'he' ? 'ניהול' : 'إدارة'}
             </Link>
 
@@ -145,6 +146,14 @@ const Header = () => {
                   <Phone className="w-5 h-5" />
                   050-224-1500
                 </a>
+                <Link
+                  to="/admin/login"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="flex items-center justify-center gap-2 py-3 text-secondary-foreground/70 hover:text-primary font-medium border-t border-charcoal-light"
+                >
+                  <Settings2 className="w-5 h-5" />
+                  {language === 'he' ? 'ניהול' : 'إدارة'}
+                </Link>
               </div>
             </nav>
           </div>
