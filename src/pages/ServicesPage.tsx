@@ -6,6 +6,7 @@ import logoFull from '@/assets/logo-full.png';
 import serviceFinishing from '@/assets/service-finishing.jpg';
 import serviceGypsum from '@/assets/service-gypsum.jpg';
 import serviceElectrical from '@/assets/service-electrical.jpg';
+import servicePlumbing from '@/assets/service-plumbing.jpg';
 
 const ServicesPage = () => {
   const { language, t } = useLanguage();
@@ -43,7 +44,7 @@ const ServicesPage = () => {
     {
       key: 'plumbing',
       icon: '🔧',
-      image: null,
+      image: servicePlumbing,
       features: language === 'he' 
         ? ['צנרת מים', 'ביוב וניקוז', 'דודי שמש', 'תיקון נזילות']
         : ['أنابيب مياه', 'صرف صحي', 'سخانات شمسية', 'إصلاح تسربات'],
