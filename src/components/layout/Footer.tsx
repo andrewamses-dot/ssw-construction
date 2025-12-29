@@ -11,8 +11,8 @@ const Footer = () => {
   };
 
   const contacts = [
-    { name: 'Salim', phone: '050-202-8834', whatsapp: '972502028834' },
     { name: 'Sami', phone: '050-224-1500', whatsapp: '972502241500' },
+    { name: 'Salim', phone: '050-202-8834', whatsapp: '972502028834' },
     { name: 'Wasim', phone: '050-689-2087', whatsapp: '972506892087' },
   ];
 

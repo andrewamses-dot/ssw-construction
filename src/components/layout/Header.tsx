@@ -93,11 +93,11 @@ const Header = () => {
 
             {/* Call Button */}
             <a
-              href="tel:0502028834"
+              href="tel:0502241500"
               className="hidden md:flex items-center gap-2 text-primary hover:text-orange-light transition-colors"
             >
               <Phone className="w-4 h-4" />
-              <span className="font-medium">050-202-8834</span>
+              <span className="font-medium">050-224-1500</span>
             </a>
 
             {/* Mobile Menu Button */}
@@ -131,11 +131,11 @@ const Header = () => {
                   </Link>
                 </Button>
                 <a
-                  href="tel:0502028834"
+                  href="tel:0502241500"
                   className="flex items-center justify-center gap-2 py-3 text-primary font-medium"
                 >
                   <Phone className="w-5 h-5" />
-                  050-202-8834
+                  050-224-1500
                 </a>
               </div>
             </nav>

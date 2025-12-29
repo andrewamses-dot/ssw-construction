@@ -8,7 +8,7 @@ const FloatingCTA = () => {
     const message = encodeURIComponent(
       'שלום, אשמח לקבל הצעת מחיר לפרויקט שלי.'
     );
-    window.open(`https://wa.me/972502028834?text=${message}`, '_blank');
+    window.open(`https://wa.me/972502241500?text=${message}`, '_blank');
   };
 
   return (
